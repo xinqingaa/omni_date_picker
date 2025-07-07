@@ -23,6 +23,13 @@ enum AppDatePickerMode {
 /// 定义筛选器的类型
 enum FilterType { week, month, year }
 
+/// Builder function for custom week item UI.
+/// [context] - The build context.
+/// [weekData] - The raw string data for the week (e.g., "2024.01.01~2024.01.07(本周)").
+/// [isSelected] - Whether this item is currently selected.
+//  为 weekItemBuilder 定义一个清晰的类型别名
+typedef WeekItemBuilder = Widget Function(BuildContext context, String weekData, bool isSelected);
+
 /// 一个封装好的应用级日期选择器，通过静态方法 `show` 来调用。
 class AppDatePicker {
   /// 显示日期选择器浮层
@@ -41,6 +48,8 @@ class AppDatePicker {
     required BuildContext context,
     required AppDatePickerMode mode,
     required Function(dynamic) onConfirm,
+    String? title, // [NEW] 添加可选的自定义标题参数
+    WeekItemBuilder? weekItemBuilder, // [NEW] 添加可选的自定义周UI构建器
     FilterType? filterType,
     DateTime? initialDateTime,
     DateTime? startTime,
@@ -58,6 +67,8 @@ class AppDatePicker {
           color: Colors.transparent,
           child: DatePickerOverlay(
             mode: mode,
+            title: title, // [MODIFIED] 传递 title
+            weekItemBuilder: weekItemBuilder, // [MODIFIED] 传递 weekItemBuilder
             initialDateTime: initialDateTime ?? DateTime.now(),
             onChange: onChange ?? (_) {},
             filterType: filterType ?? FilterType.week,
@@ -87,6 +98,8 @@ class DatePickerOverlay extends StatefulWidget {
   final DateTime? startTime;
   final FilterType filterType;
   final int yearsBack;
+  final String? title; // [NEW]
+  final WeekItemBuilder? weekItemBuilder; // [NEW]
   final bool showLaterTime;
   final Function(dynamic) onChange;
   final Function(dynamic) onConfirm;
@@ -100,6 +113,8 @@ class DatePickerOverlay extends StatefulWidget {
     required this.onConfirm,
     required this.onCancel,
     required this.showLaterTime,
+    this.title, // [NEW]
+    this.weekItemBuilder, // [NEW]
     this.startTime,
     this.filterType = FilterType.week,
     this.yearsBack = 3,
@@ -166,6 +181,10 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
 
   /// 根据模式获取选择器的标题
   String _getPickerTitle() {
+    if (widget.title != null) {
+      return widget.title!;
+    }
+    // 如果没有提供自定义标题，则使用默认逻辑
     switch (widget.mode) {
       case AppDatePickerMode.editDate:
         return "编辑日期";
@@ -261,6 +280,8 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
           yearsBack: widget.yearsBack,
           showLaterTime: widget.showLaterTime,
           onDateChanged: _onValueChanged,
+          // [MODIFIED] 将 weekItemBuilder 传递给 FilterDate
+          weekItemBuilder: widget.weekItemBuilder,
         );
       case AppDatePickerMode.editTime:
         return EditTime(

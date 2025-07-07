@@ -12,6 +12,7 @@ class FilterDate extends StatefulWidget {
   final FilterType type;
   final int yearsBack;
   final bool showLaterTime;
+  final WeekItemBuilder? weekItemBuilder; // [NEW] 接收自定义构建器
 
   const FilterDate({
     super.key,
@@ -20,6 +21,7 @@ class FilterDate extends StatefulWidget {
     required this.type,
     required this.initialDate,
     required this.onDateChanged,
+    this.weekItemBuilder, // [NEW]
   });
 
   @override
@@ -39,6 +41,40 @@ class _FilterDateState extends State<FilterDate> {
   void initState() {
     super.initState();
     _initializeState();
+  }
+
+  // [NEW] 将默认的周UI构建逻辑提取到一个单独的方法中
+  Widget _defaultWeekItemBuilder(
+      BuildContext context, String weekData, bool isSelected) {
+    final dateRange = weekData.split("(")[0];
+    final weekText = weekData.split("(")[1];
+
+    return Center(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(
+            dateRange,
+            style: TextStyle(
+              fontSize: isSelected ? 18 : 14,
+              color: isSelected ? const Color(0xFF3482FF) : Colors.black54,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            "($weekText",
+            style: TextStyle(
+              fontSize: isSelected ? 14 : 11,
+              color: isSelected ? const Color(0xFF3482FF) : Colors.black54,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _initializeState() {
@@ -105,35 +141,12 @@ class _FilterDateState extends State<FilterDate> {
       itemBuilder: (context, value, isSelected) {
         // value 在这里是 index
         final weekData = _weekList[value];
-        final dateRange = weekData.split("(")[0];
-        final weekText = weekData.split("(")[1];
-
-        return Center(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                dateRange,
-                style: TextStyle(
-                  fontSize: isSelected ? 20 : 18,
-                  color: isSelected ? const Color(0xFF3482FF) : Colors.black54,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                "($weekText",
-                style: TextStyle(
-                  fontSize: isSelected ? 14 : 11,
-                  color: isSelected ? const Color(0xFF3482FF) : Colors.black54,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                ),
-              ),
-            ],
-          ),
-        );
+        // 如果外部传入了自定义构建器，则使用它
+        if (widget.weekItemBuilder != null) {
+          return widget.weekItemBuilder!(context, weekData, isSelected);
+        }
+        // 否则，使用我们定义的默认构建器
+        return _defaultWeekItemBuilder(context, weekData, isSelected);
       },
     );
   }
