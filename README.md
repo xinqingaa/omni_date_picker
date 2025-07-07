@@ -125,6 +125,47 @@ ElevatedButton(
 ),
 ```
 
+#### 示例 4: 自定义筛选周UI和标题
+```dart
+ElevatedButton(
+  onPressed: () {
+    AppDatePicker.show(
+      context: context,
+      mode: AppDatePickerMode.filterDate,
+      filterType: FilterType.week,
+      title: "选择统计周期",
+      onConfirm: (result) {},
+      weekItemBuilder: (context, weekData, isSelected) {
+        final dateRange = weekData.split('(').first;
+        final isThisWeek = weekData.contains('本周');
+        return Card(
+          color: isSelected ? Colors.blue.shade50 : Colors.white,
+          elevation: isSelected ? 2 : 0,
+          child: Center(
+            child: Row(
+              mainAxisAlignment:MainAxisAlignment.center,
+              children: [
+                Text(
+                  dateRange,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    color: isSelected ? Colors.blue.shade800 : Colors.grey.shade700,
+                  ),
+                ),
+                if(isThisWeek)
+                  const Icon(Icons.star, color: Colors.amber, size: 16)
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  },
+  child: const Text('筛选时间-周 (自定义UI)'),
+),
+```
+
 ## 📚 API 参考
 
 `AppDatePicker.show()` 方法的主要参数：
@@ -141,6 +182,8 @@ ElevatedButton(
 | `yearsBack` | `int?` | `filterDate` 模式下回溯的年数，默认 `3` | 否 |
 | `onChange` | `Function(dynamic)?` | 选择值变化时的实时回调 | 否 |
 | `onCancel` | `Function()?` | 点击“取消”或遮罩时的回调 | 否 |
+| `weekItemBuilder` | `WeekItemBuilder?` | week子组件渲染函数 | 否 |
+| `title` | `String?` | week子组件渲染函数 | 否 |
 
 ## 🚀 未来规划
 

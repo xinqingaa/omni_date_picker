@@ -40,6 +40,8 @@ class AppDatePicker {
   /// @param filterType - 当 mode 为 filterDate 时，指定筛选类型（周/月/年）
   /// @param initialDateTime - 初始显示的日期时间，默认为当前时间
   /// @param startTime - 可选的最小开始时间，用于限制选择范围
+  /// @param weekItemBuilder - week子组件渲染函数
+  /// @param title - 定制title
   /// @param yearsBack - 在筛选模式下，从当前年份回溯的年数
   /// @param showLaterTime - 是否允许选择未来的时间，默认为 true
   /// @param onChange - （可选）当选择值变化时的实时回调
