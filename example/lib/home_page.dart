@@ -1,4 +1,4 @@
-import 'package:app_date_picker/date_picker.dart';
+import 'package:omni_date_picker/omni_date_picker.dart';
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget {
@@ -48,10 +48,9 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 8),
                 ElevatedButton(
                   onPressed: () {
-                    // 3. 调用 show 方法
-                    AppDatePicker.show(
+                    FlexiPicker.show(
                       context: context,
-                      mode: AppDatePickerMode.editDate,
+                      mode: PickerMode.editDate,
                       initialDateTime: _selectedDateTime,
                       onConfirm: (dateTime) {
                         // 4. 在回调中用 setState 更新状态
@@ -74,9 +73,9 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 8),
                 ElevatedButton(
                   onPressed: () {
-                    AppDatePicker.show(
+                    FlexiPicker.show(
                       context: context,
-                      mode: AppDatePickerMode.filterDate,
+                      mode: PickerMode.filterDate,
                       filterType: FilterType.week, // 指定筛选类型为周
                       onConfirm: (result) {
                         setState(() {
@@ -94,9 +93,9 @@ class _HomePageState extends State<HomePage> {
                 // --- 示例 : 自定义标题 ---
                 ElevatedButton(
                   onPressed: () {
-                    AppDatePicker.show(
+                    FlexiPicker.show(
                       context: context,
-                      mode: AppDatePickerMode.editDate,
+                      mode: PickerMode.editDate,
                       title: "请选择一个幸运日", // [NEW] 使用自定义标题
                       onConfirm: (dateTime) {},
                     );
@@ -106,9 +105,9 @@ class _HomePageState extends State<HomePage> {
                 //  --- 示例：编辑提醒时间
                 ElevatedButton(
                   onPressed: () {
-                    AppDatePicker.show(
+                    FlexiPicker.show(
                       context: context,
-                      mode: AppDatePickerMode.editTime,
+                      mode: PickerMode.editTime,
                       onConfirm: (dateTime) {
                         print("dateTime：$dateTime");
                       },
@@ -119,9 +118,9 @@ class _HomePageState extends State<HomePage> {
                 // --- 示例 : 自定义周筛选UI ---
                 ElevatedButton(
                   onPressed: () {
-                    AppDatePicker.show(
+                    FlexiPicker.show(
                       context: context,
-                      mode: AppDatePickerMode.filterDate,
+                      mode: PickerMode.filterDate,
                       filterType: FilterType.week,
                       title: "选择统计周期",
                       onConfirm: (result) {},
@@ -159,9 +158,9 @@ class _HomePageState extends State<HomePage> {
                 Text(_startTime.toLocal().toString().split(' ')[0]),
                 ElevatedButton(
                   onPressed: () {
-                    AppDatePicker.show(
+                    FlexiPicker.show(
                       context: context,
-                      mode: AppDatePickerMode.startTime,
+                      mode: PickerMode.startTime,
                       initialDateTime: _startTime,
                       showLaterTime: false, // 开始时间通常不能是未来
                       onConfirm: (date) {
@@ -182,9 +181,9 @@ class _HomePageState extends State<HomePage> {
                 Text(_endTime.toLocal().toString().split(' ')[0]),
                 ElevatedButton(
                   onPressed: () {
-                    AppDatePicker.show(
+                    FlexiPicker.show(
                       context: context,
-                      mode: AppDatePickerMode.endTime,
+                      mode: PickerMode.endTime,
                       initialDateTime: _endTime,
                       startTime: _startTime, // 关键：传入开始时间作为限制
                       onConfirm: (date) {

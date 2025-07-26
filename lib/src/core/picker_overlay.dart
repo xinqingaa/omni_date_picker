@@ -1,57 +1,45 @@
-// date_picker.dart
-
 import 'package:flutter/material.dart';
-import 'edit_date.dart';
-import 'edit_time.dart';
-import 'filter_date.dart';
-// import 'package:time_picker/utils/logger.dart'; // 假设的日志工具
+import '../models/picker_models.dart';
+import '../widgets/pickers/edit_date_picker.dart';
+import '../widgets/pickers/edit_time_picker.dart';
+import '../widgets/pickers/filter_date_picker.dart';
 
-/// 定义选择器的几种工作模式
-enum AppDatePickerMode {
-  /// 编辑完整日期和时间
-  editDate,
-  /// 按 周/月/年 筛选
-  filterDate,
-  /// 仅编辑时间（时:分）
-  editTime,
-  /// 编辑开始日期（年月日）
-  startTime,
-  /// 编辑结束日期（年月日）
-  endTime,
-}
+/// 日期选择器的浮层UI和状态管理
+class PickerOverlay extends StatefulWidget {
+  final PickerMode mode;
+  final DateTime initialDateTime;
+  final DateTime? startTime;
+  final FilterType filterType;
+  final int yearsBack;
+  final String? title;
+  final WeekItemBuilder? weekItemBuilder;
+  final bool showLaterTime;
+  final Function(dynamic) onChange;
+  final Function(dynamic) onConfirm;
+  final Function() onCancel;
 
-/// 定义筛选器的类型
-enum FilterType { week, month, year }
+  const PickerOverlay({
+    super.key,
+    required this.mode,
+    required this.initialDateTime,
+    required this.onChange,
+    required this.onConfirm,
+    required this.onCancel,
+    required this.showLaterTime,
+    this.title,
+    this.weekItemBuilder,
+    this.startTime,
+    this.filterType = FilterType.week,
+    this.yearsBack = 3,
+  });
 
-/// Builder function for custom week item UI.
-/// [context] - The build context.
-/// [weekData] - The raw string data for the week (e.g., "2024.01.01~2024.01.07(本周)").
-/// [isSelected] - Whether this item is currently selected.
-//  为 weekItemBuilder 定义一个清晰的类型别名
-typedef WeekItemBuilder = Widget Function(BuildContext context, String weekData, bool isSelected);
-
-/// 一个封装好的应用级日期选择器，通过静态方法 `show` 来调用。
-class AppDatePicker {
-  /// 显示日期选择器浮层
-  ///
-  /// @param context - BuildContext
-  /// @param mode - 选择器模式，决定了UI和行为
-  /// @param onConfirm - 点击“确定”按钮的回调，返回选择结果
-  /// @param filterType - 当 mode 为 filterDate 时，指定筛选类型（周/月/年）
-  /// @param initialDateTime - 初始显示的日期时间，默认为当前时间
-  /// @param startTime - 可选的最小开始时间，用于限制选择范围
-  /// @param weekItemBuilder - week子组件渲染函数
-  /// @param title - 定制title
-  /// @param yearsBack - 在筛选模式下，从当前年份回溯的年数
-  /// @param showLaterTime - 是否允许选择未来的时间，默认为 true
-  /// @param onChange - （可选）当选择值变化时的实时回调
-  /// @param onCancel - （可选）点击“取消”或遮罩时的回调
+  // [NEW] 将 show 方法移到这里，更好地封装实现细节
   static void show({
     required BuildContext context,
-    required AppDatePickerMode mode,
+    required PickerMode mode,
     required Function(dynamic) onConfirm,
-    String? title, // [NEW] 添加可选的自定义标题参数
-    WeekItemBuilder? weekItemBuilder, // [NEW] 添加可选的自定义周UI构建器
+    String? title,
+    WeekItemBuilder? weekItemBuilder,
     FilterType? filterType,
     DateTime? initialDateTime,
     DateTime? startTime,
@@ -63,14 +51,19 @@ class AppDatePicker {
     OverlayState overlayState = Overlay.of(context);
     late OverlayEntry overlayEntry;
 
+    // 定义一个通用的关闭方法
+    void closeOverlay() {
+      overlayEntry.remove();
+    }
+
     overlayEntry = OverlayEntry(
       builder: (context) {
         return Material(
           color: Colors.transparent,
-          child: DatePickerOverlay(
+          child: PickerOverlay(
             mode: mode,
-            title: title, // [MODIFIED] 传递 title
-            weekItemBuilder: weekItemBuilder, // [MODIFIED] 传递 weekItemBuilder
+            title: title,
+            weekItemBuilder: weekItemBuilder,
             initialDateTime: initialDateTime ?? DateTime.now(),
             onChange: onChange ?? (_) {},
             filterType: filterType ?? FilterType.week,
@@ -79,11 +72,11 @@ class AppDatePicker {
             showLaterTime: showLaterTime ?? true,
             onConfirm: (selectedTime) {
               onConfirm(selectedTime);
-              overlayEntry.remove();
+              closeOverlay();
             },
             onCancel: () {
               onCancel?.call();
-              overlayEntry.remove();
+              closeOverlay();
             },
           ),
         );
@@ -91,45 +84,13 @@ class AppDatePicker {
     );
     overlayState.insert(overlayEntry);
   }
-}
-
-/// 日期选择器的浮层UI和状态管理
-class DatePickerOverlay extends StatefulWidget {
-  final AppDatePickerMode mode;
-  final DateTime initialDateTime;
-  final DateTime? startTime;
-  final FilterType filterType;
-  final int yearsBack;
-  final String? title; // [NEW]
-  final WeekItemBuilder? weekItemBuilder; // [NEW]
-  final bool showLaterTime;
-  final Function(dynamic) onChange;
-  final Function(dynamic) onConfirm;
-  final Function() onCancel;
-
-  const DatePickerOverlay({
-    super.key,
-    required this.mode,
-    required this.initialDateTime,
-    required this.onChange,
-    required this.onConfirm,
-    required this.onCancel,
-    required this.showLaterTime,
-    this.title, // [NEW]
-    this.weekItemBuilder, // [NEW]
-    this.startTime,
-    this.filterType = FilterType.week,
-    this.yearsBack = 3,
-  });
 
   @override
-  State<DatePickerOverlay> createState() => _DatePickerOverlayState();
+  State<PickerOverlay> createState() => _PickerOverlayState();
 }
 
-class _DatePickerOverlayState extends State<DatePickerOverlay> {
-  // 用于存储 editDate, startTime, endTime 模式下的选择结果
+class _PickerOverlayState extends State<PickerOverlay> {
   late DateTime _selectedDateTime;
-  // 用于存储 filterDate, editTime 模式下的选择结果
   late dynamic _selectionResult;
 
   @override
@@ -139,25 +100,28 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
     _initializeSelectionResult();
   }
 
-  /// 根据不同的模式初始化 `_selectionResult`
   void _initializeSelectionResult() {
     switch (widget.mode) {
-      case AppDatePickerMode.filterDate:
+      case PickerMode.filterDate:
         if (widget.filterType == FilterType.year) {
           _selectionResult = {"year": _selectedDateTime.year};
         } else if (widget.filterType == FilterType.month) {
-          _selectionResult = {"year": _selectedDateTime.year, "month": _selectedDateTime.month};
-        } else { // week
-          // 需要一个工具函数来获取初始日期所在的周
-          // 这里暂时用 initialDateTime 模拟，实际应在 FilterDate 中处理
+          _selectionResult = {
+            "year": _selectedDateTime.year,
+            "month": _selectedDateTime.month
+          };
+        } else {
           _selectionResult = {
             "startTime": _selectedDateTime,
             "endTime": _selectedDateTime,
           };
         }
         break;
-      case AppDatePickerMode.editTime:
-        _selectionResult = {"hour": _selectedDateTime.hour, "minute": _selectedDateTime.minute};
+      case PickerMode.editTime:
+        _selectionResult = {
+          "hour": _selectedDateTime.hour,
+          "minute": _selectedDateTime.minute
+        };
         break;
       default:
         _selectionResult = _selectedDateTime;
@@ -165,7 +129,6 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
     }
   }
 
-  /// 处理来自子组件的值变化
   void _onValueChanged(dynamic value) {
     setState(() {
       if (value is DateTime) {
@@ -176,27 +139,22 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
     widget.onChange(value);
   }
 
-  /// 处理确认按钮点击事件
   void _onConfirm() {
     widget.onConfirm(_selectionResult);
   }
 
-  /// 根据模式获取选择器的标题
   String _getPickerTitle() {
-    if (widget.title != null) {
-      return widget.title!;
-    }
-    // 如果没有提供自定义标题，则使用默认逻辑
+    if (widget.title != null) return widget.title!;
     switch (widget.mode) {
-      case AppDatePickerMode.editDate:
+      case PickerMode.editDate:
         return "编辑日期";
-      case AppDatePickerMode.filterDate:
+      case PickerMode.filterDate:
         return "筛选时间";
-      case AppDatePickerMode.editTime:
+      case PickerMode.editTime:
         return "编辑提醒时间";
-      case AppDatePickerMode.startTime:
+      case PickerMode.startTime:
         return "编辑开始时间";
-      case AppDatePickerMode.endTime:
+      case PickerMode.endTime:
         return "编辑结束时间";
     }
   }
@@ -205,14 +163,12 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // 半透明遮罩
         Positioned.fill(
           child: GestureDetector(
             onTap: widget.onCancel,
             child: Container(color: Colors.black54),
           ),
         ),
-        // 主内容面板
         Positioned(
           bottom: 0,
           left: 0,
@@ -220,7 +176,8 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
           child: SafeArea(
             child: Container(
               padding: const EdgeInsets.all(24.0),
-              margin: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+              margin:
+              const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(32),
@@ -250,43 +207,41 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
     );
   }
 
-  /// 根据模式构建不同的选择器内容
   Widget _buildPickerContent() {
     switch (widget.mode) {
-      case AppDatePickerMode.editDate:
-        return EditDate(
+      case PickerMode.editDate:
+        return EditDatePicker(
           initialDate: _selectedDateTime,
           showLaterTime: widget.showLaterTime,
           showMoment: true,
           onDateChanged: _onValueChanged,
         );
-      case AppDatePickerMode.startTime:
-        return EditDate(
+      case PickerMode.startTime:
+        return EditDatePicker(
           initialDate: _selectedDateTime,
           showLaterTime: widget.showLaterTime,
-          showMoment: false, // 开始时间不需要选时刻
+          showMoment: false,
           onDateChanged: _onValueChanged,
         );
-      case AppDatePickerMode.endTime:
-        return EditDate(
+      case PickerMode.endTime:
+        return EditDatePicker(
           initialDate: _selectedDateTime,
           showLaterTime: widget.showLaterTime,
-          startTime: widget.startTime, // 传入开始时间以作限制
-          showMoment: false, // 结束时间不需要选时刻
+          startTime: widget.startTime,
+          showMoment: false,
           onDateChanged: _onValueChanged,
         );
-      case AppDatePickerMode.filterDate:
-        return FilterDate(
+      case PickerMode.filterDate:
+        return FilterDatePicker(
           type: widget.filterType,
           initialDate: _selectedDateTime,
           yearsBack: widget.yearsBack,
           showLaterTime: widget.showLaterTime,
           onDateChanged: _onValueChanged,
-          // [MODIFIED] 将 weekItemBuilder 传递给 FilterDate
           weekItemBuilder: widget.weekItemBuilder,
         );
-      case AppDatePickerMode.editTime:
-        return EditTime(
+      case PickerMode.editTime:
+        return EditTimePicker(
           initialDate: _selectedDateTime,
           showLaterTime: widget.showLaterTime,
           onDateChanged: _onValueChanged,
@@ -294,7 +249,6 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
     }
   }
 
-  /// 构建底部的“取消”和“确定”按钮
   Widget _buildActionButtons() {
     return Row(
       children: [
@@ -303,7 +257,8 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
             style: TextButton.styleFrom(
               backgroundColor: const Color(0XFFF0F0F0),
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
             ),
             onPressed: widget.onCancel,
             child: const Text("取消",
@@ -317,7 +272,8 @@ class _DatePickerOverlayState extends State<DatePickerOverlay> {
             style: TextButton.styleFrom(
               backgroundColor: const Color(0xFF3482ff),
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
             ),
             onPressed: _onConfirm,
             child: const Text("确定",

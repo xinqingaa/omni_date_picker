@@ -10,7 +10,7 @@ dependencies:
     sdk: flutter
 
   # 使用 path 依赖本地的 SDK
-  app_date_picker:
+  omni_date_picker:
     path: ../
   cupertino_icons: ^1.0.6
 
