@@ -18,7 +18,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("App Date Picker Demo"),
+        title: Text(" Date Picker Demo"),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -102,6 +102,7 @@ class _HomePageState extends State<HomePage> {
                   },
                   child: const Text('编辑日期 (自定义标题)'),
                 ),
+                const SizedBox(height: 16),
                 //  --- 示例：编辑提醒时间
                 ElevatedButton(
                   onPressed: () {
@@ -115,6 +116,7 @@ class _HomePageState extends State<HomePage> {
                   },
                   child: const Text('提醒日期'),
                 ),
+                const SizedBox(height: 16),
                 // --- 示例 : 自定义周筛选UI ---
                 ElevatedButton(
                   onPressed: () {
@@ -153,6 +155,43 @@ class _HomePageState extends State<HomePage> {
                   },
                   child: const Text('筛选时间-周 (自定义UI)'),
                 ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    FlexiPicker.show(
+                      context: context,
+                      mode: PickerMode.filterDate,
+                      filterType: FilterType.year,
+                      initialDateTime: _startTime,
+                      showLaterTime: false, // 开始时间通常不能是未来
+                      onConfirm: (date) {
+                        setState(() {
+                          print(date);
+                        });
+                      },
+                    );
+                  },
+                  child: const Text('筛选时间-年'),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    FlexiPicker.show(
+                      context: context,
+                      mode: PickerMode.filterDate,
+                      filterType: FilterType.month,
+                      initialDateTime: _startTime,
+                      showLaterTime: false,
+                      onConfirm: (date) {
+                        setState(() {
+                          print(date);
+                        });
+                      },
+                    );
+                  },
+                  child: const Text('筛选时间-月'),
+                ),
+                const SizedBox(height: 16),
                 // --- 示例 : 设置开始和结束时间 ---
                 const Text("开始时间:", style: TextStyle(fontWeight: FontWeight.bold)),
                 Text(_startTime.toLocal().toString().split(' ')[0]),
