@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/picker_models.dart';
+import '../utils/localization_util.dart';
 import '../widgets/pickers/edit_date_picker.dart';
 import '../widgets/pickers/edit_time_picker.dart';
 import '../widgets/pickers/filter_date_picker.dart';
@@ -13,6 +14,7 @@ class PickerOverlay extends StatefulWidget {
   final int yearsBack;
   final String? title;
   final WeekItemBuilder? weekItemBuilder;
+  final bool? isEn;
   final bool showLaterTime;
   final Function(dynamic) onChange;
   final Function(dynamic) onConfirm;
@@ -26,6 +28,7 @@ class PickerOverlay extends StatefulWidget {
     required this.onConfirm,
     required this.onCancel,
     required this.showLaterTime,
+    required this.isEn,
     this.title,
     this.weekItemBuilder,
     this.startTime,
@@ -45,6 +48,7 @@ class PickerOverlay extends StatefulWidget {
     DateTime? startTime,
     int? yearsBack,
     bool? showLaterTime,
+    bool? isEn,
     Function(dynamic)? onChange,
     Function()? onCancel,
   }) {
@@ -70,6 +74,7 @@ class PickerOverlay extends StatefulWidget {
             yearsBack: yearsBack ?? 3,
             startTime: startTime,
             showLaterTime: showLaterTime ?? true,
+            isEn: isEn ?? false ,
             onConfirm: (selectedTime) {
               onConfirm(selectedTime);
               closeOverlay();
@@ -92,10 +97,11 @@ class PickerOverlay extends StatefulWidget {
 class _PickerOverlayState extends State<PickerOverlay> {
   late DateTime _selectedDateTime;
   late dynamic _selectionResult;
-
+  late final PickerLocalizations l10n; // 国际化工具函数
   @override
   void initState() {
     super.initState();
+    l10n = PickerLocalizations(isEn: widget.isEn ?? false);
     _selectedDateTime = widget.initialDateTime;
     _initializeSelectionResult();
   }
@@ -147,15 +153,15 @@ class _PickerOverlayState extends State<PickerOverlay> {
     if (widget.title != null) return widget.title!;
     switch (widget.mode) {
       case PickerMode.editDate:
-        return "编辑日期";
+        return l10n.editDateTitle;
       case PickerMode.filterDate:
-        return "筛选时间";
+        return l10n.filterDateTitle;
       case PickerMode.editTime:
-        return "编辑提醒时间";
+        return l10n.editTimeTitle;
       case PickerMode.startTime:
-        return "编辑开始时间";
+        return l10n.startTimeTitle;
       case PickerMode.endTime:
-        return "编辑结束时间";
+        return l10n.endTimeTitle;
     }
   }
 
@@ -215,6 +221,7 @@ class _PickerOverlayState extends State<PickerOverlay> {
           showLaterTime: widget.showLaterTime,
           showMoment: true,
           onDateChanged: _onValueChanged,
+          isEn:widget.isEn!
         );
       case PickerMode.startTime:
         return EditDatePicker(
@@ -222,6 +229,7 @@ class _PickerOverlayState extends State<PickerOverlay> {
           showLaterTime: widget.showLaterTime,
           showMoment: false,
           onDateChanged: _onValueChanged,
+          isEn:widget.isEn!
         );
       case PickerMode.endTime:
         return EditDatePicker(
@@ -230,6 +238,7 @@ class _PickerOverlayState extends State<PickerOverlay> {
           startTime: widget.startTime,
           showMoment: false,
           onDateChanged: _onValueChanged,
+          isEn:widget.isEn!
         );
       case PickerMode.filterDate:
         return FilterDatePicker(
@@ -239,12 +248,14 @@ class _PickerOverlayState extends State<PickerOverlay> {
           showLaterTime: widget.showLaterTime,
           onDateChanged: _onValueChanged,
           weekItemBuilder: widget.weekItemBuilder,
+          isEn:widget.isEn!
         );
       case PickerMode.editTime:
         return EditTimePicker(
           initialDate: _selectedDateTime,
           showLaterTime: widget.showLaterTime,
           onDateChanged: _onValueChanged,
+          isEn:widget.isEn!
         );
     }
   }
@@ -261,7 +272,7 @@ class _PickerOverlayState extends State<PickerOverlay> {
                   borderRadius: BorderRadius.circular(16)),
             ),
             onPressed: widget.onCancel,
-            child: const Text("取消",
+            child: Text(l10n.cancel,
                 style: TextStyle(
                     color: Colors.black, fontWeight: FontWeight.w600)),
           ),
@@ -276,7 +287,7 @@ class _PickerOverlayState extends State<PickerOverlay> {
                   borderRadius: BorderRadius.circular(16)),
             ),
             onPressed: _onConfirm,
-            child: const Text("确定",
+            child: Text(l10n.confirm,
                 style: TextStyle(
                     color: Colors.white, fontWeight: FontWeight.w600)),
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/picker_models.dart';
 import '../../utils/date_formatters.dart';
+import '../../utils/localization_util.dart';
 import '../common/custom_picker.dart';
 import '../common/picker_item.dart';
 
@@ -10,6 +11,7 @@ class FilterDatePicker extends StatefulWidget {
   final FilterType type;
   final int yearsBack;
   final bool showLaterTime;
+  final bool isEn;
   final WeekItemBuilder? weekItemBuilder;
 
   const FilterDatePicker({
@@ -17,6 +19,7 @@ class FilterDatePicker extends StatefulWidget {
     this.yearsBack = 3,
     required this.showLaterTime,
     required this.type,
+    this.isEn = false,
     required this.initialDate,
     required this.onDateChanged,
     this.weekItemBuilder,
@@ -27,7 +30,8 @@ class FilterDatePicker extends StatefulWidget {
 }
 
 class _FilterDatePickerState extends State<FilterDatePicker> {
-  List<String> _weekList = [];
+  late final PickerLocalizations l10n;
+  List<WeekData> _weekList = [];
   int _initialWeekIndex = 0;
   late int _selectedYear;
   late int _selectedMonth;
@@ -35,19 +39,18 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
   @override
   void initState() {
     super.initState();
+    l10n = PickerLocalizations(isEn: widget.isEn);
     _initializeState();
   }
 
   void _initializeState() {
     switch (widget.type) {
       case FilterType.week:
-        _weekList = generateWeeksList(
+        _weekList = generateWeekDataList(
             widget.initialDate, widget.yearsBack, widget.showLaterTime);
         _initialWeekIndex = _weekList.indexWhere((week) {
-          final weekTime = parseWeekValue(week);
-          final start = weekTime["startTime"]!;
-          final end = weekTime["endTime"]!.add(const Duration(days: 1));
-          return widget.initialDate.isAfter(start.subtract(const Duration(seconds: 1))) &&
+          final end = week.end.add(const Duration(days: 1));
+          return widget.initialDate.isAfter(week.start.subtract(const Duration(seconds: 1))) &&
               widget.initialDate.isBefore(end);
         });
         if (_initialWeekIndex == -1) _initialWeekIndex = _weekList.length - 1;
@@ -97,17 +100,30 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
       endValue: _weekList.length - 1,
       initialValue: _initialWeekIndex,
       onValueChanged: (index) {
-        final weekTime = parseWeekValue(_weekList[index]);
-        widget.onDateChanged(weekTime);
+        final weekData = _weekList[index];
+        widget.onDateChanged({
+          "startTime": weekData.start,
+          "endTime": weekData.end,
+        });
       },
       itemBuilder: (context, value, isSelected) {
         final weekData = _weekList[value];
+        // [MODIFIED] weekItemBuilder 现在传递 WeekData
         if (widget.weekItemBuilder != null) {
-          return widget.weekItemBuilder!(context, weekData, isSelected);
+          // 为了向后兼容，我们仍然传递一个格式化好的字符串
+          final formattedString = _formatWeekDataToString(weekData);
+          return widget.weekItemBuilder!(context, formattedString, isSelected);
         }
         return _defaultWeekItemBuilder(context, weekData, isSelected);
       },
     );
+  }
+
+  // [NEW] 一个辅助方法，用于向后兼容 weekItemBuilder
+  String _formatWeekDataToString(WeekData data) {
+    final dateRange = "${formatDate(data.start)}~${formatDate(data.end)}";
+    final weekText = data.isThisWeek ? l10n.thisWeek : l10n.week(data.weekOfYear);
+    return "$dateRange($weekText)";
   }
 
   Widget _buildMonthPicker() {
@@ -133,7 +149,7 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
                 _onFilterChanged();
               },
               itemBuilder: (context, value, isSelected) => PickerItem(
-                  value: value.toString(), suffix: "年", isSelected: isSelected),
+                  value: value.toString(), suffix: l10n.year, isSelected: isSelected),
             ),
           ),
           Expanded(
@@ -149,7 +165,7 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
               },
               itemBuilder: (context, value, isSelected) => PickerItem(
                   value: value.toString().padLeft(2, '0'),
-                  suffix: "月",
+                  suffix:  l10n.month,
                   isSelected: isSelected),
             ),
           )
@@ -171,21 +187,19 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
           _onFilterChanged();
         },
         itemBuilder: (context, value, isSelected) => PickerItem(
-            value: value.toString(), suffix: "年", isSelected: isSelected),
+            value: value.toString(), suffix:  l10n.year, isSelected: isSelected),
       ),
     );
   }
 
   // [REFACTORED] 默认的周 item 构建器也使用 RichText 优化
   Widget _defaultWeekItemBuilder(
-      BuildContext context, String weekData, bool isSelected) {
-    final dateRange = weekData.split("(")[0];
-    final weekText = "(${weekData.split("(")[1]}";
+      BuildContext context, WeekData weekData, bool isSelected) {
+    final dateRange = "${formatDate(weekData.start)}~${formatDate(weekData.end)}";
+    final weekText = "(${weekData.isThisWeek ? l10n.thisWeek : l10n.week(weekData.weekOfYear)})";
 
-    final Color textColor =
-    isSelected ? const Color(0xFF3482FF) : Colors.black54;
-    final FontWeight fontWeight =
-    isSelected ? FontWeight.bold : FontWeight.normal;
+    final Color textColor = isSelected ? const Color(0xFF3482FF) : Colors.black54;
+    final FontWeight fontWeight = isSelected ? FontWeight.bold : FontWeight.normal;
 
     return Center(
       child: RichText(

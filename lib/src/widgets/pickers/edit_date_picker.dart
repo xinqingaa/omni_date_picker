@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../utils/localization_util.dart';
 import '../common/custom_picker.dart';
 import '../common/picker_item.dart'; // [MODIFIED] 引入新的 PickerItem
 
@@ -7,6 +8,7 @@ class EditDatePicker extends StatefulWidget {
   final bool showMoment;
   final bool showLaterTime;
   final DateTime? startTime;
+  final bool isEn; // [NEW]
   final ValueChanged<DateTime> onDateChanged;
 
   const EditDatePicker({
@@ -15,6 +17,7 @@ class EditDatePicker extends StatefulWidget {
     required this.onDateChanged,
     this.showMoment = true,
     this.showLaterTime = true,
+    this.isEn = false,
     this.startTime,
   });
 
@@ -25,11 +28,13 @@ class EditDatePicker extends StatefulWidget {
 class _EditDatePickerState extends State<EditDatePicker> {
   late DateTime _selectedDate;
   bool _isTimeSelectorVisible = false;
+  late final PickerLocalizations l10n;
   final DateTime _now = DateTime.now();
 
   @override
   void initState() {
     super.initState();
+    l10n = PickerLocalizations(isEn: widget.isEn);
     _selectedDate = _constrainDate(widget.initialDate);
   }
 
@@ -80,10 +85,10 @@ class _EditDatePickerState extends State<EditDatePicker> {
       children: [
         _buildDivider(),
         AnimatedContainer(
-          height: _isTimeSelectorVisible ? 1 : 120,
+          height: _isTimeSelectorVisible ? 0 : 120,
           duration: const Duration(milliseconds: 200),
           color: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _isTimeSelectorVisible
               ? const SizedBox.shrink()
               : Row(
@@ -98,17 +103,17 @@ class _EditDatePickerState extends State<EditDatePicker> {
         if (widget.showMoment) ...[
           if (_isTimeSelectorVisible)
             _buildTapRow(
-              "日期",
+             l10n.date,
               "${_selectedDate.year}年${_selectedDate.month}月${_selectedDate.day}日",
             ),
           _buildDivider(),
           if (!_isTimeSelectorVisible)
             _buildTapRow(
-              "时刻",
+              l10n.time,
               "${_selectedDate.hour.toString().padLeft(2, '0')}:${_selectedDate.minute.toString().padLeft(2, '0')}",
             ),
           AnimatedContainer(
-            height: !_isTimeSelectorVisible ? 1 : 120,
+            height: !_isTimeSelectorVisible ? 0 : 120,
             duration: const Duration(milliseconds: 200),
             color: Colors.white,
             child: !_isTimeSelectorVisible
@@ -136,7 +141,7 @@ class _EditDatePickerState extends State<EditDatePicker> {
         onValueChanged: (year) => _handleDateChanged(DateTime(year,
             _selectedDate.month, _selectedDate.day, _selectedDate.hour, _selectedDate.minute)),
         itemBuilder: (context, value, isSelected) => PickerItem(
-            value: value.toString(), suffix: "年", isSelected: isSelected),
+            value: value.toString(), suffix: l10n.year, isSelected: isSelected),
       ),
     );
   }
@@ -152,7 +157,7 @@ class _EditDatePickerState extends State<EditDatePicker> {
         onValueChanged: (month) => _handleDateChanged(DateTime(_selectedDate.year,
             month, _selectedDate.day, _selectedDate.hour, _selectedDate.minute)),
         itemBuilder: (context, value, isSelected) => PickerItem(
-            value: value.toString().padLeft(2, '0'), suffix: "月", isSelected: isSelected),
+            value: value.toString().padLeft(2, '0'), suffix: l10n.month, isSelected: isSelected),
       ),
     );
   }
@@ -168,7 +173,7 @@ class _EditDatePickerState extends State<EditDatePicker> {
         onValueChanged: (day) => _handleDateChanged(DateTime(_selectedDate.year,
             _selectedDate.month, day, _selectedDate.hour, _selectedDate.minute)),
         itemBuilder: (context, value, isSelected) => PickerItem(
-            value: value.toString().padLeft(2, '0'), suffix: "日", isSelected: isSelected),
+            value: value.toString().padLeft(2, '0'), suffix: l10n.day, isSelected: isSelected),
       ),
     );
   }
@@ -184,7 +189,7 @@ class _EditDatePickerState extends State<EditDatePicker> {
         onValueChanged: (hour) => _handleDateChanged(DateTime(_selectedDate.year,
             _selectedDate.month, _selectedDate.day, hour, _selectedDate.minute)),
         itemBuilder: (context, value, isSelected) => PickerItem(
-            value: value.toString().padLeft(2, '0'), suffix: "时", isSelected: isSelected),
+            value: value.toString().padLeft(2, '0'), suffix: l10n.hour, isSelected: isSelected),
       ),
     );
   }
@@ -204,7 +209,7 @@ class _EditDatePickerState extends State<EditDatePicker> {
           widget.onDateChanged(newDate);
         },
         itemBuilder: (context, value, isSelected) => PickerItem(
-            value: value.toString().padLeft(2, '0'), suffix: "分", isSelected: isSelected),
+            value: value.toString().padLeft(2, '0'), suffix: l10n.minute, isSelected: isSelected),
       ),
     );
   }

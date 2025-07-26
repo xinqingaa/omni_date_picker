@@ -1,6 +1,22 @@
 // [REFACTORED] 文件名和函数名稍作调整以更清晰
 // 并且将所有函数设为公共函数，因为它们在包内部多处被使用
 
+class WeekData {
+  final DateTime start;
+  final DateTime end;
+  final bool isThisWeek;
+  final int weekOfYear;
+
+  WeekData({
+    required this.start,
+    required this.end,
+    required this.isThisWeek,
+    required this.weekOfYear,
+  });
+}
+
+
+
 /// 格式化日期为 YYYY.MM.DD
 String formatDate(DateTime date) {
   String year = date.year.toString();
@@ -16,12 +32,12 @@ int getWeekOfYear(DateTime date) {
   return ((dayOfYear - 1) / 7).floor() + 1;
 }
 
-/// 根据初始日期、回溯年数和是否允许选择未来时间，生成一个周列表
-List<String> generateWeeksList(
+///  生成一个周数据列表，不再包含UI字符串
+List<WeekData> generateWeekDataList(
     DateTime initialDate, int yearsBack, bool showLaterTime) {
   int currentYear = initialDate.year;
   int startYear = currentYear - yearsBack;
-  List<String> weeksList = [];
+  List<WeekData> weeksList = [];
 
   DateTime loopStartDate = DateTime(startYear, 1, 1);
   DateTime loopEndDate =
@@ -41,19 +57,18 @@ List<String> generateWeeksList(
       }
     }
 
-    String weekLabel;
     final now = DateTime.now();
-    if ((currentWeekStart.isBefore(now) ||
+    final bool isThisWeek = (currentWeekStart.isBefore(now) ||
         currentWeekStart.isAtSameMomentAs(now)) &&
         (currentWeekEnd.isAfter(now) ||
-            currentWeekEnd.isAtSameMomentAs(now))) {
-      weekLabel = "${formatDate(currentWeekStart)}~${formatDate(currentWeekEnd)}(本周)";
-    } else {
-      int weekNumber = getWeekOfYear(currentWeekStart);
-      weekLabel =
-      "${formatDate(currentWeekStart)}~${formatDate(currentWeekEnd)}(第$weekNumber周)";
-    }
-    weeksList.add(weekLabel);
+            currentWeekEnd.isAtSameMomentAs(now));
+
+    weeksList.add(WeekData(
+      start: currentWeekStart,
+      end: currentWeekEnd,
+      isThisWeek: isThisWeek,
+      weekOfYear: getWeekOfYear(currentWeekStart),
+    ));
 
     if (!showLaterTime && currentWeekEnd.isAfter(DateTime.now())) {
       break;

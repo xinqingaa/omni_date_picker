@@ -48,7 +48,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 8),
                 ElevatedButton(
                   onPressed: () {
-                    FlexiPicker.show(
+                    OmniDatePicker.show(
                       context: context,
                       mode: PickerMode.editDate,
                       initialDateTime: _selectedDateTime,
@@ -73,7 +73,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 8),
                 ElevatedButton(
                   onPressed: () {
-                    FlexiPicker.show(
+                    OmniDatePicker.show(
                       context: context,
                       mode: PickerMode.filterDate,
                       filterType: FilterType.week, // 指定筛选类型为周
@@ -93,7 +93,7 @@ class _HomePageState extends State<HomePage> {
                 // --- 示例 : 自定义标题 ---
                 ElevatedButton(
                   onPressed: () {
-                    FlexiPicker.show(
+                    OmniDatePicker.show(
                       context: context,
                       mode: PickerMode.editDate,
                       title: "请选择一个幸运日", // [NEW] 使用自定义标题
@@ -106,7 +106,7 @@ class _HomePageState extends State<HomePage> {
                 //  --- 示例：编辑提醒时间
                 ElevatedButton(
                   onPressed: () {
-                    FlexiPicker.show(
+                    OmniDatePicker.show(
                       context: context,
                       mode: PickerMode.editTime,
                       onConfirm: (dateTime) {
@@ -120,7 +120,7 @@ class _HomePageState extends State<HomePage> {
                 // --- 示例 : 自定义周筛选UI ---
                 ElevatedButton(
                   onPressed: () {
-                    FlexiPicker.show(
+                    OmniDatePicker.show(
                       context: context,
                       mode: PickerMode.filterDate,
                       filterType: FilterType.week,
@@ -158,7 +158,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () {
-                    FlexiPicker.show(
+                    OmniDatePicker.show(
                       context: context,
                       mode: PickerMode.filterDate,
                       filterType: FilterType.year,
@@ -176,7 +176,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () {
-                    FlexiPicker.show(
+                    OmniDatePicker.show(
                       context: context,
                       mode: PickerMode.filterDate,
                       filterType: FilterType.month,
@@ -197,7 +197,7 @@ class _HomePageState extends State<HomePage> {
                 Text(_startTime.toLocal().toString().split(' ')[0]),
                 ElevatedButton(
                   onPressed: () {
-                    FlexiPicker.show(
+                    OmniDatePicker.show(
                       context: context,
                       mode: PickerMode.startTime,
                       initialDateTime: _startTime,
@@ -220,7 +220,7 @@ class _HomePageState extends State<HomePage> {
                 Text(_endTime.toLocal().toString().split(' ')[0]),
                 ElevatedButton(
                   onPressed: () {
-                    FlexiPicker.show(
+                    OmniDatePicker.show(
                       context: context,
                       mode: PickerMode.endTime,
                       initialDateTime: _endTime,

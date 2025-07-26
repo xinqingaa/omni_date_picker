@@ -6,7 +6,7 @@ import 'src/models/picker_models.dart';
 export 'src/models/picker_models.dart' show WeekItemBuilder, PickerMode, FilterType;
 
 /// 一个封装好的应用级日期选择器，通过静态方法 `show` 来调用。
-class FlexiPicker {
+class OmniDatePicker {
   /// 显示日期选择器浮层
   ///
   /// @param context - BuildContext
@@ -32,6 +32,7 @@ class FlexiPicker {
     DateTime? startTime,
     int? yearsBack,
     bool? showLaterTime,
+    bool? isEn,
     Function(dynamic)? onChange,
     Function()? onCancel,
   }) {
@@ -48,6 +49,7 @@ class FlexiPicker {
       startTime: startTime,
       yearsBack: yearsBack,
       showLaterTime: showLaterTime,
+      isEn:isEn,
       onChange: onChange,
       onCancel: onCancel,
     );

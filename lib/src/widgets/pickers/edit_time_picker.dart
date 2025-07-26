@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../utils/localization_util.dart';
 import '../common/custom_picker.dart';
 import '../common/picker_item.dart'; // [MODIFIED] 引入新的 PickerItem
 
 class EditTimePicker extends StatefulWidget {
   final DateTime initialDate;
   final bool showLaterTime;
+  final bool isEn;
   final ValueChanged<Map<String, int>> onDateChanged;
 
   const EditTimePicker({
@@ -12,6 +14,7 @@ class EditTimePicker extends StatefulWidget {
     required this.initialDate,
     required this.showLaterTime,
     required this.onDateChanged,
+    required this.isEn,
   });
 
   @override
@@ -22,10 +25,12 @@ class _EditTimePickerState extends State<EditTimePicker> {
   late int _selectedHour;
   late int _selectedMinute;
   final DateTime _now = DateTime.now();
+  late final PickerLocalizations l10n;
 
   @override
   void initState() {
     super.initState();
+    l10n = PickerLocalizations(isEn: widget.isEn);
     if (!widget.showLaterTime && widget.initialDate.isAfter(_now)) {
       _selectedHour = _now.hour;
       _selectedMinute = _now.minute;
@@ -68,10 +73,10 @@ class _EditTimePickerState extends State<EditTimePicker> {
                 });
                 _notifyChange();
               },
-              // [REFACTORED] 使用 PickerItem
+              // 使用 PickerItem
               itemBuilder: (context, value, isSelected) => PickerItem(
                 value: value.toString().padLeft(2, '0'),
-                suffix: "时",
+                suffix: l10n.hour,
                 isSelected: isSelected,
               ),
             ),
@@ -87,10 +92,10 @@ class _EditTimePickerState extends State<EditTimePicker> {
                 });
                 _notifyChange();
               },
-              // [REFACTORED] 使用 PickerItem
+              // 使用 PickerItem
               itemBuilder: (context, value, isSelected) => PickerItem(
                 value: value.toString().padLeft(2, '0'),
-                suffix: "分",
+                suffix: l10n.minute,
                 isSelected: isSelected,
               ),
             ),
