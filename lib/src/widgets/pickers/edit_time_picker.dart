@@ -6,7 +6,7 @@ import '../common/picker_item.dart'; // [MODIFIED] 引入新的 PickerItem
 class EditTimePicker extends StatefulWidget {
   final DateTime initialDate;
   final bool showLaterTime;
-  final bool isEn;
+  final Locale locale;
   final ValueChanged<Map<String, int>> onDateChanged;
 
   const EditTimePicker({
@@ -14,7 +14,7 @@ class EditTimePicker extends StatefulWidget {
     required this.initialDate,
     required this.showLaterTime,
     required this.onDateChanged,
-    required this.isEn,
+    required this.locale,
   });
 
   @override
@@ -30,7 +30,7 @@ class _EditTimePickerState extends State<EditTimePicker> {
   @override
   void initState() {
     super.initState();
-    l10n = PickerLocalizations(isEn: widget.isEn);
+    l10n = PickerLocalizations(widget.locale);
     if (!widget.showLaterTime && widget.initialDate.isAfter(_now)) {
       _selectedHour = _now.hour;
       _selectedMinute = _now.minute;

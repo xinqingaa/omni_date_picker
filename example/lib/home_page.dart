@@ -52,6 +52,7 @@ class _HomePageState extends State<HomePage> {
                       context: context,
                       mode: PickerMode.editDate,
                       initialDateTime: _selectedDateTime,
+                      locale: Locale("en" , "EN"),
                       onConfirm: (dateTime) {
                         // 4. 在回调中用 setState 更新状态
                         setState(() {

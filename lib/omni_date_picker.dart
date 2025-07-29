@@ -32,10 +32,12 @@ class OmniDatePicker {
     DateTime? startTime,
     int? yearsBack,
     bool? showLaterTime,
-    bool? isEn,
+    Locale? locale,
     Function(dynamic)? onChange,
     Function()? onCancel,
   }) {
+    final effectiveLocale = locale ?? Localizations.maybeLocaleOf(context) ?? const Locale('zh');
+
     // [REFACTORED] 将 Overlay 的创建和管理逻辑完全封装在 PickerOverlay 中
     // 这样主入口文件非常干净
     PickerOverlay.show(
@@ -49,7 +51,7 @@ class OmniDatePicker {
       startTime: startTime,
       yearsBack: yearsBack,
       showLaterTime: showLaterTime,
-      isEn:isEn,
+      locale: effectiveLocale,
       onChange: onChange,
       onCancel: onCancel,
     );

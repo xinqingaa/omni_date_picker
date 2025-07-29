@@ -11,7 +11,7 @@ class FilterDatePicker extends StatefulWidget {
   final FilterType type;
   final int yearsBack;
   final bool showLaterTime;
-  final bool isEn;
+  final Locale locale;
   final WeekItemBuilder? weekItemBuilder;
 
   const FilterDatePicker({
@@ -19,7 +19,7 @@ class FilterDatePicker extends StatefulWidget {
     this.yearsBack = 3,
     required this.showLaterTime,
     required this.type,
-    this.isEn = false,
+    required this.locale,
     required this.initialDate,
     required this.onDateChanged,
     this.weekItemBuilder,
@@ -39,7 +39,7 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
   @override
   void initState() {
     super.initState();
-    l10n = PickerLocalizations(isEn: widget.isEn);
+    l10n = PickerLocalizations(widget.locale);
     _initializeState();
   }
 

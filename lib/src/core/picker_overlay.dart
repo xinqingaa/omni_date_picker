@@ -14,7 +14,7 @@ class PickerOverlay extends StatefulWidget {
   final int yearsBack;
   final String? title;
   final WeekItemBuilder? weekItemBuilder;
-  final bool? isEn;
+  final Locale locale;
   final bool showLaterTime;
   final Function(dynamic) onChange;
   final Function(dynamic) onConfirm;
@@ -28,7 +28,7 @@ class PickerOverlay extends StatefulWidget {
     required this.onConfirm,
     required this.onCancel,
     required this.showLaterTime,
-    required this.isEn,
+    required this.locale,
     this.title,
     this.weekItemBuilder,
     this.startTime,
@@ -41,6 +41,7 @@ class PickerOverlay extends StatefulWidget {
     required BuildContext context,
     required PickerMode mode,
     required Function(dynamic) onConfirm,
+    required Locale locale,
     String? title,
     WeekItemBuilder? weekItemBuilder,
     FilterType? filterType,
@@ -48,7 +49,6 @@ class PickerOverlay extends StatefulWidget {
     DateTime? startTime,
     int? yearsBack,
     bool? showLaterTime,
-    bool? isEn,
     Function(dynamic)? onChange,
     Function()? onCancel,
   }) {
@@ -74,7 +74,7 @@ class PickerOverlay extends StatefulWidget {
             yearsBack: yearsBack ?? 3,
             startTime: startTime,
             showLaterTime: showLaterTime ?? true,
-            isEn: isEn ?? false ,
+            locale: locale,
             onConfirm: (selectedTime) {
               onConfirm(selectedTime);
               closeOverlay();
@@ -101,7 +101,7 @@ class _PickerOverlayState extends State<PickerOverlay> {
   @override
   void initState() {
     super.initState();
-    l10n = PickerLocalizations(isEn: widget.isEn ?? false);
+    l10n = PickerLocalizations(widget.locale);
     _selectedDateTime = widget.initialDateTime;
     _initializeSelectionResult();
   }
@@ -221,7 +221,7 @@ class _PickerOverlayState extends State<PickerOverlay> {
           showLaterTime: widget.showLaterTime,
           showMoment: true,
           onDateChanged: _onValueChanged,
-          isEn:widget.isEn!
+          locale: widget.locale,
         );
       case PickerMode.startTime:
         return EditDatePicker(
@@ -229,7 +229,7 @@ class _PickerOverlayState extends State<PickerOverlay> {
           showLaterTime: widget.showLaterTime,
           showMoment: false,
           onDateChanged: _onValueChanged,
-          isEn:widget.isEn!
+          locale: widget.locale,
         );
       case PickerMode.endTime:
         return EditDatePicker(
@@ -238,7 +238,7 @@ class _PickerOverlayState extends State<PickerOverlay> {
           startTime: widget.startTime,
           showMoment: false,
           onDateChanged: _onValueChanged,
-          isEn:widget.isEn!
+          locale: widget.locale,
         );
       case PickerMode.filterDate:
         return FilterDatePicker(
@@ -248,14 +248,15 @@ class _PickerOverlayState extends State<PickerOverlay> {
           showLaterTime: widget.showLaterTime,
           onDateChanged: _onValueChanged,
           weekItemBuilder: widget.weekItemBuilder,
-          isEn:widget.isEn!
+          locale: widget.locale,
+
         );
       case PickerMode.editTime:
         return EditTimePicker(
           initialDate: _selectedDateTime,
           showLaterTime: widget.showLaterTime,
           onDateChanged: _onValueChanged,
-          isEn:widget.isEn!
+          locale: widget.locale,
         );
     }
   }

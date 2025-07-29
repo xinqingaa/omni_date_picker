@@ -8,7 +8,7 @@ class EditDatePicker extends StatefulWidget {
   final bool showMoment;
   final bool showLaterTime;
   final DateTime? startTime;
-  final bool isEn; // [NEW]
+  final Locale locale;
   final ValueChanged<DateTime> onDateChanged;
 
   const EditDatePicker({
@@ -17,7 +17,7 @@ class EditDatePicker extends StatefulWidget {
     required this.onDateChanged,
     this.showMoment = true,
     this.showLaterTime = true,
-    this.isEn = false,
+    required this.locale,
     this.startTime,
   });
 
@@ -34,7 +34,7 @@ class _EditDatePickerState extends State<EditDatePicker> {
   @override
   void initState() {
     super.initState();
-    l10n = PickerLocalizations(isEn: widget.isEn);
+    l10n = PickerLocalizations(widget.locale);
     _selectedDate = _constrainDate(widget.initialDate);
   }
 
