@@ -1,3 +1,3 @@
-## 0.0.1
+## 1.0.4
 
-* TODO: Describe initial release.
+* Submit Code, An omni-functional date and time picker for Flutter, offering various modes like date, time, and range filtering with extensive customization.

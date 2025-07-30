@@ -1,7 +1,8 @@
 name: omni_date_picker
 description: "An omni-functional date and time picker for Flutter, offering various modes like date, time, and range filtering with extensive customization."
-version: 1.0.0
-homepage:
+version: 1.0.4
+homepage: https://gitee.com/lin-ruiqiang/omni_date_picker
+repository: https://gitee.com/lin-ruiqiang/omni_date_picker
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
