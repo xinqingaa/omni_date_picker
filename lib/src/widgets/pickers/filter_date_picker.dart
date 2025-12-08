@@ -13,6 +13,8 @@ class FilterDatePicker extends StatefulWidget {
   final bool showLaterTime;
   final Locale locale;
   final WeekItemBuilder? weekItemBuilder;
+  final int? minYear;
+  final int? maxYear;
 
   const FilterDatePicker({
     super.key,
@@ -23,6 +25,8 @@ class FilterDatePicker extends StatefulWidget {
     required this.initialDate,
     required this.onDateChanged,
     this.weekItemBuilder,
+    this.minYear,
+    this.maxYear,
   });
 
   @override
@@ -66,13 +70,12 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
   }
 
   void _onFilterChanged() {
-    late Map<String, int> resDate;
     if (widget.type == FilterType.year) {
-      resDate = {"year": _selectedYear};
+      widget.onDateChanged(YearFilterResult(year: _selectedYear));
     } else if (widget.type == FilterType.month) {
-      resDate = {"year": _selectedYear, "month": _selectedMonth};
+      widget.onDateChanged(MonthFilterResult(year: _selectedYear, month: _selectedMonth));
     }
-    widget.onDateChanged(resDate);
+    // week 类型在 _buildWeekPicker 中直接处理
   }
 
   @override
@@ -101,10 +104,10 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
       initialValue: _initialWeekIndex,
       onValueChanged: (index) {
         final weekData = _weekList[index];
-        widget.onDateChanged({
-          "startTime": weekData.start,
-          "endTime": weekData.end,
-        });
+        widget.onDateChanged(WeekFilterResult(
+          startTime: weekData.start,
+          endTime: weekData.end,
+        ));
       },
       itemBuilder: (context, value, isSelected) {
         final weekData = _weekList[value];
@@ -128,14 +131,19 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
 
   Widget _buildMonthPicker() {
     final now = DateTime.now();
+    // 计算年份范围：优先使用传入的参数，否则使用默认逻辑
+    int startYear = widget.minYear ?? (now.year - widget.yearsBack);
+    int endYear = widget.maxYear ?? 
+        (widget.showLaterTime ? now.year + 10 : now.year);
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Row(
         children: [
           Expanded(
             child: CustomPicker(
-              startValue: now.year - widget.yearsBack,
-              endValue: now.year,
+              startValue: startYear,
+              endValue: endYear,
               initialValue: _selectedYear,
               onValueChanged: (value) {
                 setState(() {
@@ -176,11 +184,16 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
 
   Widget _buildYearPicker() {
     final now = DateTime.now();
+    // 计算年份范围：优先使用传入的参数，否则使用默认逻辑
+    int startYear = widget.minYear ?? (now.year - widget.yearsBack);
+    int endYear = widget.maxYear ?? 
+        (widget.showLaterTime ? now.year + 10 : now.year);
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32.0),
       child: CustomPicker(
-        startValue: now.year - widget.yearsBack,
-        endValue: now.year,
+        startValue: startYear,
+        endValue: endYear,
         initialValue: _selectedYear,
         onValueChanged: (value) {
           setState(() => _selectedYear = value);
@@ -224,3 +237,4 @@ class _FilterDatePickerState extends State<FilterDatePicker> {
     );
   }
 }
+

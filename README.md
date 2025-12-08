@@ -24,13 +24,6 @@
     - 简洁、现代化的设计，适配亮色模式。
     - 滚动选择器带有清晰的选中状态和动画效果。
 
-## 📸 效果预览
-
-*(建议你在此处替换为实际的 GIF 动态图)*
-
-| 编辑日期 (带时刻) | 筛选 (周) | 编辑时间 |
-| :---: | :---: | :---: |
-| <img src="placeholder.gif" width="250"/> | <img src="placeholder.gif" width="250"/> | <img src="placeholder.gif" width="250"/> |
 
 ## 📐 设计理念与实现原理
 
@@ -174,16 +167,18 @@ ElevatedButton(
 | :--- | :--- | :--- | :--- |
 | `context` | `BuildContext` | 构建上下文 | 是 |
 | `mode` | `AppDatePickerMode` | 选择器模式 | 是 |
-| `onConfirm` | `Function(dynamic)` | 点击“确定”的回调 | 是 |
+| `onConfirm` | `Function(dynamic)` | 点击"确定"的回调 | 是 |
 | `initialDateTime` | `DateTime?` | 初始显示的日期时间，默认为 `DateTime.now()` | 否 |
 | `filterType` | `FilterType?` | 当 `mode` 为 `filterDate` 时，指定筛选类型 | 否 |
 | `startTime` | `DateTime?` | 可选的最小开始时间，用于限制选择范围 | 否 |
 | `showLaterTime` | `bool?` | 是否允许选择未来的时间，默认为 `true` | 否 |
 | `yearsBack` | `int?` | `filterDate` 模式下回溯的年数，默认 `3` | 否 |
+| `minYear` | `int?` | 可选的最小年份，用于限制年份选择范围。未提供时使用默认逻辑 | 否 |
+| `maxYear` | `int?` | 可选的最大年份，用于限制年份选择范围。未提供时使用默认逻辑（`showLaterTime` 为 `true` 时默认为当前年份+10年，否则为当前年份） | 否 |
 | `onChange` | `Function(dynamic)?` | 选择值变化时的实时回调 | 否 |
-| `onCancel` | `Function()?` | 点击“取消”或遮罩时的回调 | 否 |
+| `onCancel` | `Function()?` | 点击"取消"或遮罩时的回调 | 否 |
 | `weekItemBuilder` | `WeekItemBuilder?` | week子组件渲染函数 | 否 |
-| `title` | `String?` | week子组件渲染函数 | 否 |
+| `title` | `String?` | 自定义标题 | 否 |
 
 ## 🚀 未来规划
 
@@ -194,3 +189,4 @@ ElevatedButton(
 ## 📜 开源协议
 
 该项目基于 [MIT](LICENSE) 协议开源。
+

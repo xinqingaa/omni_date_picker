@@ -16,6 +16,8 @@ class PickerOverlay extends StatefulWidget {
   final WeekItemBuilder? weekItemBuilder;
   final Locale locale;
   final bool showLaterTime;
+  final int? minYear;
+  final int? maxYear;
   final Function(dynamic) onChange;
   final Function(dynamic) onConfirm;
   final Function() onCancel;
@@ -34,6 +36,8 @@ class PickerOverlay extends StatefulWidget {
     this.startTime,
     this.filterType = FilterType.week,
     this.yearsBack = 3,
+    this.minYear,
+    this.maxYear,
   });
 
   // [NEW] 将 show 方法移到这里，更好地封装实现细节
@@ -49,6 +53,8 @@ class PickerOverlay extends StatefulWidget {
     DateTime? startTime,
     int? yearsBack,
     bool? showLaterTime,
+    int? minYear,
+    int? maxYear,
     Function(dynamic)? onChange,
     Function()? onCancel,
   }) {
@@ -74,6 +80,8 @@ class PickerOverlay extends StatefulWidget {
             yearsBack: yearsBack ?? 3,
             startTime: startTime,
             showLaterTime: showLaterTime ?? true,
+            minYear: minYear,
+            maxYear: maxYear,
             locale: locale,
             onConfirm: (selectedTime) {
               onConfirm(selectedTime);
@@ -110,26 +118,28 @@ class _PickerOverlayState extends State<PickerOverlay> {
     switch (widget.mode) {
       case PickerMode.filterDate:
         if (widget.filterType == FilterType.year) {
-          _selectionResult = {"year": _selectedDateTime.year};
+          _selectionResult = YearFilterResult(year: _selectedDateTime.year);
         } else if (widget.filterType == FilterType.month) {
-          _selectionResult = {
-            "year": _selectedDateTime.year,
-            "month": _selectedDateTime.month
-          };
+          _selectionResult = MonthFilterResult(
+            year: _selectedDateTime.year,
+            month: _selectedDateTime.month,
+          );
         } else {
-          _selectionResult = {
-            "startTime": _selectedDateTime,
-            "endTime": _selectedDateTime,
-          };
+          // FilterType.week
+          _selectionResult = WeekFilterResult(
+            startTime: _selectedDateTime,
+            endTime: _selectedDateTime,
+          );
         }
         break;
       case PickerMode.editTime:
-        _selectionResult = {
-          "hour": _selectedDateTime.hour,
-          "minute": _selectedDateTime.minute
-        };
+        _selectionResult = TimeResult(
+          hour: _selectedDateTime.hour,
+          minute: _selectedDateTime.minute,
+        );
         break;
       default:
+        // editDate, startTime, endTime 返回 DateTime
         _selectionResult = _selectedDateTime;
         break;
     }
@@ -139,6 +149,36 @@ class _PickerOverlayState extends State<PickerOverlay> {
     setState(() {
       if (value is DateTime) {
         _selectedDateTime = value;
+      } else if (value is TimeResult) {
+        // 更新内部 DateTime 以保持同步
+        _selectedDateTime = DateTime(
+          _selectedDateTime.year,
+          _selectedDateTime.month,
+          _selectedDateTime.day,
+          value.hour,
+          value.minute,
+        );
+      } else if (value is WeekFilterResult) {
+        // 对于周筛选，使用开始时间作为参考
+        _selectedDateTime = value.startTime;
+      } else if (value is YearFilterResult) {
+        // 对于年筛选，更新年份
+        _selectedDateTime = DateTime(
+          value.year,
+          _selectedDateTime.month,
+          _selectedDateTime.day,
+          _selectedDateTime.hour,
+          _selectedDateTime.minute,
+        );
+      } else if (value is MonthFilterResult) {
+        // 对于月筛选，更新年月
+        _selectedDateTime = DateTime(
+          value.year,
+          value.month,
+          _selectedDateTime.day,
+          _selectedDateTime.hour,
+          _selectedDateTime.minute,
+        );
       }
       _selectionResult = value;
     });
@@ -222,6 +262,8 @@ class _PickerOverlayState extends State<PickerOverlay> {
           showMoment: true,
           onDateChanged: _onValueChanged,
           locale: widget.locale,
+          minYear: widget.minYear,
+          maxYear: widget.maxYear,
         );
       case PickerMode.startTime:
         return EditDatePicker(
@@ -230,6 +272,8 @@ class _PickerOverlayState extends State<PickerOverlay> {
           showMoment: false,
           onDateChanged: _onValueChanged,
           locale: widget.locale,
+          minYear: widget.minYear,
+          maxYear: widget.maxYear,
         );
       case PickerMode.endTime:
         return EditDatePicker(
@@ -239,6 +283,8 @@ class _PickerOverlayState extends State<PickerOverlay> {
           showMoment: false,
           onDateChanged: _onValueChanged,
           locale: widget.locale,
+          minYear: widget.minYear,
+          maxYear: widget.maxYear,
         );
       case PickerMode.filterDate:
         return FilterDatePicker(
@@ -249,7 +295,8 @@ class _PickerOverlayState extends State<PickerOverlay> {
           onDateChanged: _onValueChanged,
           weekItemBuilder: widget.weekItemBuilder,
           locale: widget.locale,
-
+          minYear: widget.minYear,
+          maxYear: widget.maxYear,
         );
       case PickerMode.editTime:
         return EditTimePicker(
@@ -297,3 +344,4 @@ class _PickerOverlayState extends State<PickerOverlay> {
     );
   }
 }
+

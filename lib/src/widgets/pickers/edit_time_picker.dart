@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import '../../models/picker_models.dart';
 import '../../utils/localization_util.dart';
 import '../common/custom_picker.dart';
-import '../common/picker_item.dart'; // [MODIFIED] 引入新的 PickerItem
+import '../common/picker_item.dart'; 
 
 class EditTimePicker extends StatefulWidget {
   final DateTime initialDate;
   final bool showLaterTime;
   final Locale locale;
-  final ValueChanged<Map<String, int>> onDateChanged;
+  final ValueChanged<TimeResult> onDateChanged;
 
   const EditTimePicker({
     super.key,
@@ -41,10 +42,10 @@ class _EditTimePickerState extends State<EditTimePicker> {
   }
 
   void _notifyChange() {
-    widget.onDateChanged({
-      "hour": _selectedHour,
-      "minute": _selectedMinute,
-    });
+    widget.onDateChanged(TimeResult(
+      hour: _selectedHour,
+      minute: _selectedMinute,
+    ));
   }
 
   @override
@@ -105,3 +106,4 @@ class _EditTimePickerState extends State<EditTimePicker> {
     );
   }
 }
+

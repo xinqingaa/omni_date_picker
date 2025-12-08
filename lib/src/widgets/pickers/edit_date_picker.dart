@@ -10,6 +10,8 @@ class EditDatePicker extends StatefulWidget {
   final DateTime? startTime;
   final Locale locale;
   final ValueChanged<DateTime> onDateChanged;
+  final int? minYear;
+  final int? maxYear;
 
   const EditDatePicker({
     super.key,
@@ -19,6 +21,8 @@ class EditDatePicker extends StatefulWidget {
     this.showLaterTime = true,
     required this.locale,
     this.startTime,
+    this.minYear,
+    this.maxYear,
   });
 
   @override
@@ -133,13 +137,25 @@ class _EditDatePickerState extends State<EditDatePicker> {
 
   // [REFACTORED] 所有 _build...Picker 方法现在都使用 PickerItem
   Widget _buildYearPicker() {
+    // 计算年份范围：优先使用传入的参数，否则使用默认逻辑
+    int startYear = widget.minYear ?? widget.startTime?.year ?? 1970;
+    int endYear = widget.maxYear ?? 
+        (widget.showLaterTime ? _now.year + 10 : _now.year);
+    
     return Expanded(
       child: CustomPicker(
-        startValue: widget.startTime?.year ?? 1970,
-        endValue: _now.year,
+        startValue: startYear,
+        endValue: endYear,
         initialValue: _selectedDate.year,
-        onValueChanged: (year) => _handleDateChanged(DateTime(year,
-            _selectedDate.month, _selectedDate.day, _selectedDate.hour, _selectedDate.minute)),
+        onValueChanged: (year) {
+          // 修复：在创建新日期前，先检查目标年份该月份的最大天数（处理闰年2月29日的情况）
+          final daysInTargetMonth = _getDaysInMonth(year, _selectedDate.month);
+          final constrainedDay = _selectedDate.day > daysInTargetMonth 
+              ? daysInTargetMonth 
+              : _selectedDate.day;
+          _handleDateChanged(DateTime(year, _selectedDate.month, constrainedDay,
+              _selectedDate.hour, _selectedDate.minute));
+        },
         itemBuilder: (context, value, isSelected) => PickerItem(
             value: value.toString(), suffix: l10n.year, isSelected: isSelected),
       ),
@@ -154,8 +170,15 @@ class _EditDatePickerState extends State<EditDatePicker> {
         startValue: minMonth,
         endValue: maxMonth,
         initialValue: _selectedDate.month,
-        onValueChanged: (month) => _handleDateChanged(DateTime(_selectedDate.year,
-            month, _selectedDate.day, _selectedDate.hour, _selectedDate.minute)),
+        onValueChanged: (month) {
+          // 修复：在创建新日期前，先检查目标月份的最大天数
+          final daysInTargetMonth = _getDaysInMonth(_selectedDate.year, month);
+          final constrainedDay = _selectedDate.day > daysInTargetMonth 
+              ? daysInTargetMonth 
+              : _selectedDate.day;
+          _handleDateChanged(DateTime(_selectedDate.year, month, constrainedDay,
+              _selectedDate.hour, _selectedDate.minute));
+        },
         itemBuilder: (context, value, isSelected) => PickerItem(
             value: value.toString().padLeft(2, '0'), suffix: l10n.month, isSelected: isSelected),
       ),
@@ -250,3 +273,4 @@ class _EditDatePickerState extends State<EditDatePicker> {
     );
   }
 }
+
